@@ -40,6 +40,8 @@ from pastoreio_orquestrador.motor import (
 from pastoreio_orquestrador.parsing_utils import (
     is_last_occurrence_of_month, month_key, parse_date_ddmmyyyy, week_of_month,
 )
+from pastoreio_orquestrador.gravacao_agenda import gravar_agenda, validar_datas_unicas
+from pastoreio_orquestrador.planeamento_agenda import delimitar_blocos, planear_celulas
 from pastoreio_orquestrador.sheets_client import SpreadsheetGuard
 
 DEPARTAMENTO, FUNCAO, DIA = "D. AUXILIAR", "AUXILIAR", "QUARTA-FEIRA"
@@ -124,6 +126,7 @@ def main() -> None:
         print("Nenhuma quarta-feira encontrada na sheet. Fim.")
         return
 
+    validar_datas_unicas(linhas_agenda)
     valor_por_data = {d: m for _, d, m in linhas_agenda}
     row_por_data = {d: row_i for row_i, d, _ in linhas_agenda}
     n_ativos = len(grupo)
@@ -131,14 +134,10 @@ def main() -> None:
     # Recorta a sequencia inteira de Rondas (blocos de n_ativos quartas,
     # estendidos ate fechar o mes) na ordem em que foram/serao preenchidas.
     todas_as_datas = [d for _, d, _ in linhas_agenda]
-    restantes = todas_as_datas[:]
-    blocos: list[list[date]] = []
-    while restantes:
-        bloco = delimitar_uma_ronda(restantes, n_colaboradores_ativos=n_ativos)
-        if not bloco:
-            break
-        blocos.append(bloco)
-        restantes = [d for d in restantes if d > bloco[-1]]
+    blocos = delimitar_blocos(
+        todas_as_datas,
+        lambda datas: delimitar_uma_ronda(datas, n_colaboradores_ativos=n_ativos),
+    )
 
     estado = EstadoExecucaoGrupo(historico_total={}, zumbis_prioritarios=zumbis)
 
@@ -195,32 +194,15 @@ def main() -> None:
     print(f"Escrevendo {DEPARTAMENTO}/{FUNCAO}/{DIA} na coluna "
           f"AUXILIAR (col {col_auxiliar + 1}) de {AGENDA_TITLE}...\n")
 
-    updates: list[tuple[int, int, str]] = []
-    for d in decisoes:
-        if valor_por_data[d.slot.data]:
-            print(f"  {d.slot.data} -> ja preenchida na sheet, nao escrita (esperado apenas se a Ronda ja estava fechada)")
-            continue
-        linha_sheet = d.slot.row_index + 1  # +1: header ocupa a linha 1
-        if d.vencedor is None:
-            updates.append((linha_sheet, col_auxiliar + 1, "SEM ALOCAÇÃO"))
-            updates.append((linha_sheet, col_email + 1, ""))
-            print(f"  {d.slot.data} -> SEM ALOCAÇÃO (linha {linha_sheet})")
-            continue
-        email = emails.get(d.vencedor.strip().upper(), "")
-        updates.append((linha_sheet, col_auxiliar + 1, d.vencedor))
-        updates.append((linha_sheet, col_email + 1, email))
-        info_recados = ""
-        regra_vencedor = regras_por_nome.get(d.vencedor)
-        if regra_vencedor is not None and regra_vencedor.atribuir_aos_recados:
-            updates.append((linha_sheet, col_recados + 1, d.vencedor))
-            updates.append((linha_sheet, col_email_recados + 1, email))
-            info_recados = " [+ RECADOS]"
-        print(f"  {d.slot.data} -> {d.vencedor} ({d.motivo}) (linha {linha_sheet}) "
-              f"[EMAIL AUXILIAR={email or '(sem email cadastrado)'}]{info_recados}")
+    updates = planear_celulas(
+        decisoes, valor_por_data, (col_auxiliar, col_email), emails,
+        recados=(col_recados, col_email_recados),
+        nomes_recados={nome for nome, regra in regras_por_nome.items() if regra.atribuir_aos_recados},
+    )
 
-    guard.batch_update_cells(AGENDA_TITLE, updates)
+    celulas_escritas = gravar_agenda(guard, AGENDA_TITLE, agenda_raw, updates)
 
-    print(f"\n{len(updates)} celula(s) escrita(s) em lote (1 requisicao de API). Colunas"
+    print(f"\n{celulas_escritas} celula(s) escrita(s) em lote. Colunas"
           " AUXILIAR, EMAIL AUXILIAR e (quando aplicavel) RECADOS/EMAIL RECADOS foram escritas.")
 
 

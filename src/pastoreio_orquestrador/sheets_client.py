@@ -196,6 +196,15 @@ class SpreadsheetGuard:
 
         return self._execute_read(do_read, f"ler {title}")
 
+    def read_worksheet_formulas(self, title: str) -> list[list[str]]:
+        """Lê valores e fórmulas sem cache, incluindo fórmulas com resultado vazio."""
+        return self._execute_read(
+            lambda: self.spreadsheet.worksheet(title).get_all_values(
+                value_render_option=gspread.utils.ValueRenderOption.formula,
+            ),
+            f"ler fórmulas de {title}",
+        )
+
     def prefetch_worksheets(self, titles: list[str]) -> None:
         """Carrega várias abas numa única chamada values.batchGet."""
         shared_cache = getattr(self, "_shared_cache", None)
@@ -314,6 +323,36 @@ class SpreadsheetGuard:
         ]
         ws.batch_update(data, value_input_option=gspread.utils.ValueInputOption.user_entered)
         self._record_write(title)
+
+    def batch_update_cells_and_append_rows(
+        self, title: str, updates: list[tuple[int, int, str]],
+        audit_title: str, audit_rows: list[list[str]],
+    ) -> None:
+        """Aplica células da agenda e linhas de auditoria num único lote atómico."""
+        self._assert_can_write(title)
+        self._assert_can_write(audit_title)
+        agenda_id = self.spreadsheet.worksheet(title).id
+        audit_id = self.spreadsheet.worksheet(audit_title).id
+
+        def row_data(values):
+            return {"values": [{"userEnteredValue": {"stringValue": str(v)}} for v in values]}
+
+        requests = [
+            {"updateCells": {
+                "start": {"sheetId": agenda_id, "rowIndex": linha - 1, "columnIndex": coluna - 1},
+                "rows": [row_data([valor])],
+                "fields": "userEnteredValue",
+            }}
+            for linha, coluna, valor in updates
+        ]
+        requests.append({"appendCells": {
+            "sheetId": audit_id,
+            "rows": [row_data(row) for row in audit_rows],
+            "fields": "userEnteredValue",
+        }})
+        self.spreadsheet.batch_update({"requests": requests})
+        self._record_write(title)
+        self._record_write(audit_title)
 
     def batch_clear_cells(self, title: str, cells: list[tuple[int, int]]) -> None:
         """Limpa varias celulas numa unica chamada de API."""

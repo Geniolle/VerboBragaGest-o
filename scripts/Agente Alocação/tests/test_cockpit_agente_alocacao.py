@@ -50,7 +50,7 @@ def test_catalogo_contem_os_sete_processos_primarios_na_ordem_segura():
     ]
 
 
-@pytest.mark.parametrize("escolha, indices", [("1", [0]), ("7", [6]), ("8", list(range(7))), ("0", [])])
+@pytest.mark.parametrize("escolha, indices", [("1", [0]), ("7", [6]), ("8", [0, 1, 6, 2, 3, 4, 5]), ("0", [])])
 def test_selecionar_processos(escolha, indices):
     assert cockpit.selecionar_processos(escolha) == tuple(
         cockpit.PROCESSOS[i] for i in indices

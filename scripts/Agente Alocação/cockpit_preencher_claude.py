@@ -71,7 +71,8 @@ def selecionar_processos(escolha: str) -> tuple[Processo, ...]:
     if escolha == "0":
         return ()
     if escolha == "8":
-        return PROCESSOS
+        sincronizacao, checklist, domingo, quarta, aux_domingo, aux_quarta, ceia = PROCESSOS
+        return (sincronizacao, checklist, ceia, domingo, quarta, aux_domingo, aux_quarta)
     if escolha.isdigit() and 1 <= int(escolha) <= len(PROCESSOS):
         return (PROCESSOS[int(escolha) - 1],)
     raise ValueError("Opcao invalida")
@@ -83,6 +84,7 @@ def imprimir_catalogo() -> None:
         print(f"  {numero}. [{processo.modo}] {processo.nome}")
         print(f"     Script: {processo.script}")
     print("  8. [SEQUENCIAL] Executar todos na ordem segura")
+    print("     Ordem: 1 → 2 → 7 → 3 → 4 → 5 → 6")
     print("  0. Sair")
 
 
@@ -152,7 +154,7 @@ def menu_interativo(
         codigo = executar_processos(
             processos,
             python_projeto,
-            continuar_em_erro=continuar_em_erro and processos == PROCESSOS,
+            continuar_em_erro=continuar_em_erro and escolha.strip() == "8",
         )
         if codigo == 130:
             return codigo

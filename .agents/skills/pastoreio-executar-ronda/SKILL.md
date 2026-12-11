@@ -100,7 +100,9 @@ nem contam como participação-base de colaborador normal. Ver
 `scripts/Agente Alocação/cockpit_preencher_claude.py` apresenta um menu
 interativo com sincronização dry-run, checklist read-only e os cinco processos
 de preenchimento `CLAUDE_*`. Ele só executa a opção escolhida; a opção 8 roda
-todos na ordem segura. O cockpit nunca passa `--aplicar` nem `--produtivo`.
+todos, com CEIA antes de MINISTRO/DOMINGO. Os dois processos validam a
+quota combinada contra a agenda, incluindo nas execuções individuais.
+O cockpit nunca passa `--aplicar` nem `--produtivo`.
 Use `--simular` para listar o catálogo sem pedir escolha ou executar scripts;
 `--continuar-em-erro` só afeta a opção 8.
 
@@ -164,7 +166,10 @@ Cada script de preenchimento, na prática:
    `ALOCAR TODOS OS MESES=true` desse mês; se as obrigações forem
    matematicamente impossíveis pelas datas/filtros, o motor deve gerar
    diagnóstico controlado em vez de avançar indefinidamente.
-5. Nunca sobrescreve uma célula já preenchida.
+5. Os cinco preenchimentos validam datas únicas antes de montar a Ronda e
+   revalidam a agenda antes de gravar. Se a agenda mudou ou algum destino
+   do lote já contém um valor ou fórmula, o lote é cancelado. Resolva o
+   conflito e execute novamente. Evite edições simultâneas durante a gravação.
 6. Escreve `"SEM ALOCAÇÃO"` (texto literal) quando genuinamente não há
    candidato possível — nunca deixa a célula em branco por omissão.
 
@@ -186,6 +191,9 @@ flag, ambos continuam em `CLAUDE_*`. CEIA, auxiliares, sincronização e
 limpezas continuam processos separados e não herdam essa autorização.
 
 ## 5. Auditoria
+
+MINISTRO/DOMINGO prepara a aba de auditoria antes de gravar. As células
+da agenda e as linhas de auditoria seguem juntas num lote do Guard.
 
 `auditoria.construir_linhas_auditoria` converte cada `DecisaoAlocacao` em
 linha de log (RUN_ID, motivo, intenção, obrigação satisfeita, prioridade,

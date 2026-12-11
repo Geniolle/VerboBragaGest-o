@@ -57,6 +57,8 @@ from pastoreio_orquestrador.motor import (
 from pastoreio_orquestrador.parsing_utils import (
     is_last_occurrence_of_month, month_key, parse_date_ddmmyyyy, week_of_month,
 )
+from pastoreio_orquestrador.gravacao_agenda import gravar_agenda, validar_datas_unicas, validar_quota_domingo
+from pastoreio_orquestrador.planeamento_agenda import delimitar_blocos, planear_celulas
 from pastoreio_orquestrador.sheets_client import SpreadsheetGuard
 
 DEPARTAMENTO, FUNCAO, DIA = "D. MINISTROS", "CEIA", "DOMINGO"
@@ -128,19 +130,16 @@ def main() -> None:
         print("Nenhum 1o domingo do mes encontrado na sheet. Fim.")
         return
 
+    validar_datas_unicas(linhas_agenda)
     valor_por_data = {d: m for _, d, m in linhas_agenda}
     row_por_data = {d: row_i for row_i, d, _ in linhas_agenda}
     n_ativos = len(grupo)
 
     todas_as_datas = [d for _, d, _ in linhas_agenda]
-    restantes = todas_as_datas[:]
-    blocos: list[list[date]] = []
-    while restantes:
-        bloco = delimitar_uma_ronda(restantes, n_colaboradores_ativos=n_ativos)
-        if not bloco:
-            break
-        blocos.append(bloco)
-        restantes = [d for d in restantes if d > bloco[-1]]
+    blocos = delimitar_blocos(
+        todas_as_datas,
+        lambda datas: delimitar_uma_ronda(datas, n_colaboradores_ativos=n_ativos),
+    )
 
     estado = EstadoExecucaoGrupo(historico_total={}, zumbis_prioritarios=zumbis)
 
@@ -200,26 +199,20 @@ def main() -> None:
     print(f"Escrevendo {DEPARTAMENTO}/{FUNCAO}/{DIA} na coluna "
           f"CEIA (col {col_ceia + 1}) de {AGENDA_TITLE}...\n")
 
-    updates: list[tuple[int, int, str]] = []
-    for d in decisoes:
-        if valor_por_data[d.slot.data]:
-            print(f"  {d.slot.data} -> ja preenchida na sheet, nao escrita (esperado apenas se a Ronda ja estava fechada)")
-            continue
-        linha_sheet = d.slot.row_index + 1  # +1: header ocupa a linha 1
-        if d.vencedor is None:
-            updates.append((linha_sheet, col_ceia + 1, "SEM ALOCAÇÃO"))
-            updates.append((linha_sheet, col_email + 1, ""))
-            print(f"  {d.slot.data} -> SEM ALOCAÇÃO (linha {linha_sheet})")
-            continue
-        email = emails.get(d.vencedor.strip().upper(), "")
-        updates.append((linha_sheet, col_ceia + 1, d.vencedor))
-        updates.append((linha_sheet, col_email + 1, email))
-        print(f"  {d.slot.data} -> {d.vencedor} ({d.motivo}) (linha {linha_sheet}) "
-              f"[EMAIL CEIA={email or '(sem email cadastrado)'}]")
+    updates = planear_celulas(
+        decisoes, valor_por_data, (col_ceia, col_email), emails,
+    )
 
-    guard.batch_update_cells(AGENDA_TITLE, updates)
+    validar_quota_domingo(
+        agenda_raw, updates,
+        {r.nome.strip().upper(): max(1, r.repeticao_mensal) for r in regras
+         if r.departamento == DEPARTAMENTO and r.funcao == "MINISTRO"
+         and DIA in r.dia_da_semana},
+        settings.data_corte_historico,
+    )
+    celulas_escritas = gravar_agenda(guard, AGENDA_TITLE, agenda_raw, updates)
 
-    print(f"\n{len(updates)} celula(s) escrita(s) em lote (1 requisicao de API). Colunas"
+    print(f"\n{celulas_escritas} celula(s) escrita(s) em lote. Colunas"
           " CEIA e EMAIL CEIA foram escritas.")
 
 

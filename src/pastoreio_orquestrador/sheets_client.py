@@ -28,6 +28,7 @@ SCOPES = [
     "https://www.googleapis.com/auth/spreadsheets",
     "https://www.googleapis.com/auth/drive",
 ]
+READ_ONLY_SCOPES = ["https://www.googleapis.com/auth/spreadsheets.readonly"]
 
 CLAUDE_PREFIX = "CLAUDE_"
 
@@ -41,9 +42,9 @@ def service_account_email(settings: Settings) -> str:
     return data["client_email"]
 
 
-def get_client(settings: Settings) -> gspread.Client:
+def get_client(settings: Settings, scopes: list[str] | None = None) -> gspread.Client:
     creds = Credentials.from_service_account_file(
-        str(settings.service_account_file), scopes=SCOPES
+        str(settings.service_account_file), scopes=scopes or SCOPES
     )
     return gspread.authorize(creds)
 
@@ -61,7 +62,13 @@ class SpreadsheetGuard:
     - Instrumentação de leituras/escritas
     """
 
-    def __init__(self, settings: Settings, writable_original_titles: set[str] | None = None):
+    def __init__(
+        self,
+        settings: Settings,
+        writable_original_titles: set[str] | None = None,
+        *,
+        scopes: list[str] | None = None,
+    ):
         self.settings = settings
         self.writable_original_titles = set(writable_original_titles or set())
         self._worksheet_cache: dict[str, list[list[str]]] = {}
@@ -94,7 +101,7 @@ class SpreadsheetGuard:
         cache_dir = os.getenv("PASTOREIO_SHEETS_SHARED_CACHE_DIR")
         self._shared_cache = SharedSheetsCache(Path(cache_dir)) if cache_dir else None
 
-        self.client = get_client(settings)
+        self.client = get_client(settings, scopes=scopes)
         self.spreadsheet = self._execute_read(
             lambda: self.client.open_by_key(settings.spreadsheet_id),
             "abrir spreadsheet",

@@ -1,7 +1,7 @@
 """Diagnostico read-only de uma alocacao de DOMINGO.
 
 Uso:
-    uv run python scripts/diagnosticar_alocacao_domingo.py --data 2027-01-31
+    uv run python "scripts/Agente Alocação/diagnosticar_alocacao_domingo.py" --data 2027-01-31
 
 O script le as abas CLAUDE_* e fontes auxiliares, simula em memoria ate a data
 pedida e imprime o mesmo trace estruturado produzido pelo dominio. Nao escreve

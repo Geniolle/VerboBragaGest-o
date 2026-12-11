@@ -79,7 +79,7 @@ Mudança nova
 
 - **references/CONCEITO_*.md**: conhecimento de negócio aprofundado que
   uma skill só precisa consultar (não reescrever) vai em
-  `CONCEITO_<tema>.md` na raiz, ou em `references/` dentro da própria
+  `CONCEITO_<tema>.md` em `scripts/Agente Alocação/docs/`, ou em `references/` dentro da própria
   skill se for conhecimento específico daquele workflow e não pertencer ao
   README nem a um `CONCEITO_*.md` existente. Nunca copie blocos grandes de
   um `CONCEITO_*.md` para dentro de uma skill — aponte para o ficheiro com

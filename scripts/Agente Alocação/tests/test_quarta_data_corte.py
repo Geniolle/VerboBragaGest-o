@@ -5,7 +5,7 @@ from pathlib import Path
 from pastoreio_orquestrador.carregamento import build_header_index
 
 
-SCRIPT_PATH = Path(__file__).resolve().parents[1] / "scripts" / "preencher_claude_appanualglobal_quarta.py"
+SCRIPT_PATH = Path(__file__).resolve().parents[1] / "preencher_claude_appanualglobal_quarta.py"
 spec = importlib.util.spec_from_file_location("preencher_claude_appanualglobal_quarta", SCRIPT_PATH)
 quarta_script = importlib.util.module_from_spec(spec)
 assert spec.loader is not None

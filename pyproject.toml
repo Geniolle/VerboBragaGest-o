@@ -18,6 +18,10 @@ dev = [
 [project.scripts]
 pastoreio-orquestrador = "pastoreio_orquestrador:main"
 
+[tool.pytest.ini_options]
+testpaths = ["tests", "scripts/Agente Alocação/tests"]
+pythonpath = ["."]
+
 [build-system]
 requires = ["uv_build>=0.12.6,<0.13.0"]
 build-backend = "uv_build"

@@ -3,7 +3,7 @@ BP LOG e LOG ALGORITIMO para validar a logica de esta_bloqueado_por_excluse e
 planejar a ligacao do historico ao motor.
 
 Uso:
-    uv run python scripts/inspecionar_excluse_log.py
+    uv run python "scripts/Agente Alocação/inspecionar_excluse_log.py"
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from pathlib import Path
 from pastoreio_orquestrador.config import load_settings
 from pastoreio_orquestrador.sheets_client import SpreadsheetGuard
 
-OUT = Path(__file__).resolve().parent.parent / "scratch" / "amostras" / "excluse_log_conf.json"
+OUT = Path(__file__).resolve().parents[2] / "scratch" / "amostras" / "excluse_log_conf.json"
 
 
 def main() -> None:

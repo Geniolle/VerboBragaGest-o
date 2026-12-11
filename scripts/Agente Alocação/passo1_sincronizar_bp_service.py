@@ -14,9 +14,9 @@ original e bloqueado por `SpreadsheetGuard` (regra de seguranca do
 projeto, ver README.md).
 
 Uso:
-    uv run python scripts/passo1_sincronizar_bp_service.py                     # dry-run
-    uv run python scripts/passo1_sincronizar_bp_service.py --aplicar           # escreve
-    uv run python scripts/passo1_sincronizar_bp_service.py --destino "CLAUDE_BP ALGORITIMO" --aplicar
+    uv run python "scripts/Agente Alocação/passo1_sincronizar_bp_service.py"                     # dry-run
+    uv run python "scripts/Agente Alocação/passo1_sincronizar_bp_service.py" --aplicar           # escreve
+    uv run python "scripts/Agente Alocação/passo1_sincronizar_bp_service.py" --destino "CLAUDE_BP ALGORITIMO" --aplicar
 """
 
 from __future__ import annotations

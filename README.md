@@ -81,26 +81,20 @@ src/pastoreio_orquestrador/
 scripts/
   mostrar_email_service_account.py
   verificar_acesso.py          # valida acesso + roda o diagnostico de estrutura
-  passo1_sincronizar_bp_service.py  # PRIMEIRO passo do fluxo -- roda antes de qualquer alocacao
-  checklist_pre_alocacao.py    # roda as propostas E + F contra a spreadsheet real (so leitura)
-  testar_ministros_quarta.py   # teste de integracao end-to-end (so escreve em CLAUDE_*)
+  Colaborador/                 # processos de cadastro e reconciliacao
+  Servidor/                    # operacao e diagnostico do servidor
+  Agente Alocação/
+    *.py                       # cockpit, preenchimentos, diagnosticos e simulacoes
+    docs/                      # conceitos do dominio e grupos validados
+    tests/                     # testes exclusivos do processo de alocacao
 tests/
-  test_parsing_utils.py
-  test_motor.py
-  test_fase0_temas.py
-  test_auditoria.py
-  test_diagnostico.py
-  test_sanity_regras.py
-  test_zumbi_writeback.py
-  test_alerta_sem_alocacao.py
-  test_protocolo_validacao.py
-  test_sincronizacao_bp_service.py
+  ...                          # infraestrutura, Colaborador e orquestracao
 ```
 
 ## Passo 1 do fluxo: sincronizacao BP SERVICE -> BP ALGORITIMO
 
 Antes de qualquer script de alocacao (`preencher_claude_appanualglobal_*`),
-`scripts/passo1_sincronizar_bp_service.py` mantem `BP ALGORITIMO` em dia com
+`scripts/Agente Alocação/passo1_sincronizar_bp_service.py` mantem `BP ALGORITIMO` em dia com
 o cadastro de `BP SERVICE`. Porte de `ProcessarBPService_BPAlgoritimo_v12`
 + `ReverterBPService_BPAlgoritimo` (Apps Script), com duas mudancas de
 regra pedidas pelo Clayton (2026-09-11):
@@ -143,13 +137,13 @@ automatica e o comportamento desejado antes de usar este passo de verdade.
 | C | Redesenhar `Excluse` para tabela explícita | Alto | **Não implementado** — mexe na fonte de verdade; precisa aprovação explícita antes de qualquer trabalho, com plano de migração com leitura dupla (antigo + novo) |
 | D | Alerta automático de "SEM ALOCAÇÃO" por e-mail | Baixo (mas envio é ação externa) | Só a lógica de deteccao/composição do alerta está pronta (`alerta_sem_alocacao.py`); **envio real de e-mail não foi implementado** — não há serviço de e-mail configurado, e isso exige aprovação explícita antes de ligar |
 | E | Sanity check de configuração (SINC inválido, quotas contraditórias) | Baixo | Feito — `sanity_regras.py`. Validado contra dados reais: revelou um SINC genuinamente quebrado (`Jonathan Dias` → `Letícia Benedicto`, que não existe em nenhuma regra ativa de domingo) |
-| F | Protocolo de validação por grupo | Nenhum | Feito — `GRUPOS_VALIDADOS.md` + `protocolo_validacao.py`, rodado via `scripts/checklist_pre_alocacao.py` |
+| F | Protocolo de validação por grupo | Nenhum | Feito — `scripts/Agente Alocação/docs/GRUPOS_VALIDADOS.md` + `protocolo_validacao.py`, rodado via `scripts/Agente Alocação/checklist_pre_alocacao.py` |
 
-Rode `uv run python scripts/checklist_pre_alocacao.py` para ver as propostas E+F contra os dados reais (só leitura).
+Rode `uv run python "scripts/Agente Alocação/checklist_pre_alocacao.py"` para ver as propostas E+F contra os dados reais (só leitura).
 
 ## Conceito de ciclo
 
-Ver [`CONCEITO_CICLO.md`](CONCEITO_CICLO.md) para o que significa "ciclo" e
+Ver [`CONCEITO_CICLO.md`](scripts/Agente%20Alocação/docs/CONCEITO_CICLO.md) para o que significa "ciclo" e
 "ciclo completo" na rotação de colaboradores — importante para não repetir
 a confusão de achar que o ciclo é só `N` datas (colaboradores ativos) sem
 considerar o fechamento do mês calendário.
@@ -180,7 +174,7 @@ considerar o fechamento do mês calendário.
   com motivo, runner-up e ordem completa de desempate, e gravada de forma
   cumulativa (nunca apagando execucoes anteriores) na aba `CLAUDE_LOG_AUDITORIA`
   via `SpreadsheetGuard.ensure_worksheet_with_header` + `append_row`.
-  `scripts/testar_ministros_quarta.py` ja grava essa auditoria a cada execucao.
+  `scripts/Agente Alocação/testar_ministros_quarta.py` ja grava essa auditoria a cada execucao.
 - Diagnostico de estrutura: `diagnostico.diagnosticar` le (sem alterar nada)
   as abas e cabecalhos reais da spreadsheet e compara com o que `columns.py`
   espera, reportando abas/colunas em falta. `scripts/verificar_acesso.py`
@@ -203,7 +197,7 @@ considerar o fechamento do mês calendário.
 - Suite de testes unitarios cobrindo o motor e os modulos de apoio; toda a
   suite deve passar (`uv run pytest`).
 - Teste de integracao real executado com sucesso via
-  `scripts/testar_ministros_quarta.py` (reexecutado apos ligar Excluse e o
+  `scripts/Agente Alocação/testar_ministros_quarta.py` (reexecutado apos ligar Excluse e o
   historico real): duplicou `BP ALGORITIMO` e `AppAnualGlobal` para
   `CLAUDE_BP ALGORITIMO` / `CLAUDE_AppAnualGlobal`, alocou 26 de 29 cultos
   de quarta-feira futuros e vazios entre os 15 ministros ativos — com os

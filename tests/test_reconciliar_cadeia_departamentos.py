@@ -125,6 +125,7 @@ class TestFalhasParciais:
             ["ID_USER", "NOME"],
             ["6", "Test User"],
         ]
+        guard_mock.read_worksheet.return_value = bp_algoritimo
 
         idx_service = map_headers(bp_service[0])
         idx_autority = map_headers(bp_autority[0])
@@ -190,12 +191,6 @@ class TestFalhasParciais:
         """Cenário 8: Falha em BP AUTORITY → não toca SERVICE."""
         guard_mock = MagicMock()
 
-        # Primeira leitura (BP ALGORITIMO): validação OK
-        # Segunda leitura (BP AUTORITY): simular falha no delete
-        def read_side_effect(sheet):
-            return [["ID_USER", "NOME"]]  # Vazio (validação OK)
-
-        guard_mock.read_worksheet.side_effect = read_side_effect
         guard_mock.delete_rows.side_effect = [None, Exception("Erro ao deletar BP AUTORITY")]
 
         bp_service = [
@@ -209,6 +204,11 @@ class TestFalhasParciais:
         bp_algoritimo = [
             ["ID_USER", "NOME"],
             ["8", "Test User"],
+        ]
+        guard_mock.read_worksheet.side_effect = [
+            bp_algoritimo,
+            [["ID_USER", "NOME"]],
+            bp_autority,
         ]
 
         idx_service = map_headers(bp_service[0])
@@ -231,16 +231,6 @@ class TestFalhasParciais:
         """Cenário 9: Validação de remoção de AUTORITY falha → aborta SERVICE."""
         guard_mock = MagicMock()
 
-        # Leitura 1: BP ALGORITIMO vazio (OK)
-        # Leitura 2: BP AUTORITY ainda com a linha (falha validação)
-        def read_side_effect(sheet):
-            return [["ID_USER", "NOME"]]  # Vazio
-
-        guard_mock.read_worksheet.side_effect = [
-            [["ID_USER", "NOME"]],  # BP ALGORITIMO vazio
-            [["ID_USER", "NOME"], ["9", "Still Here"]],  # BP AUTORITY ainda tem linha!
-        ]
-
         bp_service = [
             ["ID_USER", "NOME", "D. PASTOREIO", "DEPARTAMENTOS", "INATIVO"],
             ["9", "Test User", "FALSE", "TRUE", ""],
@@ -252,6 +242,12 @@ class TestFalhasParciais:
         bp_algoritimo = [
             ["ID_USER", "NOME"],
             ["9", "Test User"],
+        ]
+        guard_mock.read_worksheet.side_effect = [
+            bp_algoritimo,
+            [["ID_USER", "NOME"]],
+            bp_autority,
+            [["ID_USER", "NOME"], ["9", "Still Here"]],
         ]
 
         idx_service = map_headers(bp_service[0])
@@ -311,9 +307,6 @@ class TestOrdemTransacional:
         """Comprovação de ordem: delete ALGORITIMO → read ALGORITIMO → delete AUTORITY → read AUTORITY → update SERVICE."""
         guard_mock = MagicMock()
 
-        # Simular retornos para reads
-        guard_mock.read_worksheet.return_value = [["ID_USER", "NOME"]]  # Vazio
-
         bp_service = [
             ["ID_USER", "NOME", "D. PASTOREIO", "DEPARTAMENTOS", "BP AUTORITY", "INATIVO"],
             ["12", "Test User", "FALSE", "TRUE", "TRUE", ""],
@@ -326,6 +319,13 @@ class TestOrdemTransacional:
             ["ID_USER", "NOME"],
             ["12", "Test User"],
         ]
+        guard_mock.read_worksheet.side_effect = [
+            bp_algoritimo,
+            [["ID_USER", "NOME"]],
+            bp_autority,
+            [["ID_USER", "NOME"]],
+            bp_service,
+        ]
 
         idx_service = map_headers(bp_service[0])
         idx_autority = map_headers(bp_autority[0])
@@ -337,53 +337,18 @@ class TestOrdemTransacional:
 
         assert resultado.sucesso == True
 
-        # Verificar ordem EXATA das chamadas via method_calls
-        method_names = [str(c) for c in guard_mock.method_calls]
+        from unittest.mock import call
 
-        # Procurar índices das chamadas críticas
-        delete_algoritimo_idx = None
-        read_algoritimo_idx = None
-        delete_autority_idx = None
-        read_autority_idx = None
-        batch_service_idx = None
-
-        for i, method_str in enumerate(method_names):
-            if "delete_rows" in method_str and "BP ALGORITIMO" in method_str:
-                delete_algoritimo_idx = i
-            elif "delete_rows" in method_str and "BP AUTORITY" in method_str:
-                delete_autority_idx = i
-            elif "read_worksheet" in method_str:
-                if read_algoritimo_idx is None:
-                    read_algoritimo_idx = i
-                else:
-                    read_autority_idx = i
-            elif "batch_update_cells" in method_str:
-                batch_service_idx = i
-
-        # Validar que todas as chamadas foram feitas
-        assert delete_algoritimo_idx is not None, "delete_rows(BP ALGORITIMO) não foi chamado"
-        assert read_algoritimo_idx is not None, "read_worksheet(BP ALGORITIMO) não foi chamado"
-        assert delete_autority_idx is not None, "delete_rows(BP AUTORITY) não foi chamado"
-        assert read_autority_idx is not None, "read_worksheet(BP AUTORITY) não foi chamado"
-        assert batch_service_idx is not None, "batch_update_cells(BP SERVICE) não foi chamado"
-
-        # Validar ORDEM: ALGORITIMO → read → AUTORITY → read → SERVICE
-        assert delete_algoritimo_idx < read_algoritimo_idx, (
-            f"delete_rows(BP ALGORITIMO) índice {delete_algoritimo_idx} deve vir antes de "
-            f"read_worksheet(BP ALGORITIMO) índice {read_algoritimo_idx}"
-        )
-        assert read_algoritimo_idx < delete_autority_idx, (
-            f"read_worksheet(BP ALGORITIMO) índice {read_algoritimo_idx} deve vir antes de "
-            f"delete_rows(BP AUTORITY) índice {delete_autority_idx}"
-        )
-        assert delete_autority_idx < read_autority_idx, (
-            f"delete_rows(BP AUTORITY) índice {delete_autority_idx} deve vir antes de "
-            f"read_worksheet(BP AUTORITY) índice {read_autority_idx}"
-        )
-        assert read_autority_idx < batch_service_idx, (
-            f"read_worksheet(BP AUTORITY) índice {read_autority_idx} deve vir antes de "
-            f"batch_update_cells(BP SERVICE) índice {batch_service_idx}"
-        )
+        assert guard_mock.method_calls == [
+            call.read_worksheet("BP ALGORITIMO", force_refresh=True),
+            call.delete_rows("BP ALGORITIMO", [2]),
+            call.read_worksheet("BP ALGORITIMO", force_refresh=True),
+            call.read_worksheet("BP AUTORITY", force_refresh=True),
+            call.delete_rows("BP AUTORITY", [2]),
+            call.read_worksheet("BP AUTORITY", force_refresh=True),
+            call.read_worksheet("BP SERVICE", force_refresh=True),
+            call.batch_update_cells("BP SERVICE", [(2, 4, "FALSE"), (2, 5, "")]),
+        ]
 
 
 class TestIdempotencia:

@@ -177,7 +177,16 @@ def test_menu_ctrl_c_durante_processo_encerra_sem_novo_prompt(monkeypatch):
     assert prompts == 1
 
 
-def test_main_simular_lista_catalogo_sem_input_ou_execucao(monkeypatch, capsys):
+@pytest.fixture
+def python_do_projeto(monkeypatch, tmp_path):
+    python = tmp_path / ".venv" / "Scripts" / "python.exe"
+    python.parent.mkdir(parents=True)
+    python.touch()
+    monkeypatch.setattr(cockpit, "REPO_ROOT", tmp_path)
+    return python
+
+
+def test_main_simular_lista_catalogo_sem_input_ou_execucao(monkeypatch, capsys, python_do_projeto):
     monkeypatch.setattr(sys, "argv", [str(SCRIPT_PATH), "--simular"])
     monkeypatch.setattr(
         "builtins.input", lambda _: pytest.fail("--simular nao deve pedir escolha")
@@ -196,7 +205,7 @@ def test_main_simular_lista_catalogo_sem_input_ou_execucao(monkeypatch, capsys):
     assert "8. [SEQUENCIAL] Executar todos na ordem segura" in saida
 
 
-def test_main_sem_argumentos_abre_menu_interativo(monkeypatch):
+def test_main_sem_argumentos_abre_menu_interativo(monkeypatch, python_do_projeto):
     chamadas = []
     monkeypatch.setattr(sys, "argv", [str(SCRIPT_PATH)])
     monkeypatch.setattr(
@@ -212,4 +221,4 @@ def test_main_sem_argumentos_abre_menu_interativo(monkeypatch):
     monkeypatch.setattr(cockpit, "menu_interativo", fake_menu)
 
     assert cockpit.main() == 0
-    assert chamadas == [(Path(sys.executable), False)]
+    assert chamadas == [(python_do_projeto, False)]

@@ -1,7 +1,7 @@
 """Diagnostico read-only de D. MINISTROS / MINISTRO / QUARTA-FEIRA.
 
 Uso:
-    uv run python scripts/diagnosticar_alocacao_quarta.py --data 2026-11-18
+    uv run python "scripts/Agente Alocação/diagnosticar_alocacao_quarta.py" --data 2026-11-18
 
 O script le as abas CLAUDE_* e imprime a fase de reservas FIXO_RECORRENTE
 antes do rodizio normal. Nao escreve em nenhuma aba.

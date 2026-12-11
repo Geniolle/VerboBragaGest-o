@@ -135,7 +135,7 @@ def delimitar_uma_ronda(datas_disponiveis: list[date], n_colaboradores_ativos: i
     lacunas por ja-alocadas), exatamente as datas de UMA Ronda (ciclo
     completo): as primeiras `n_colaboradores_ativos` datas da rotacao base,
     estendidas ate fechar por completo o mes-calendario da ultima data da
-    rotacao (ver CONCEITO_CICLO.md). Nunca retorna mais de uma Ronda -- cada
+    rotacao (ver scripts/Agente Alocação/docs/CONCEITO_CICLO.md). Nunca retorna mais de uma Ronda -- cada
     execucao do write-back deve processar uma Ronda por vez.
     """
     if not datas_disponiveis or n_colaboradores_ativos <= 0:
@@ -1078,7 +1078,7 @@ class EstadoExecucaoGrupo:
     # (1o domingo do mes). Usado para o rodizio completo entre TODOS os
     # elegiveis com CEIA ALTERNADA=true, nao so o ultimo vencedor: alguem so
     # pode repetir depois que todos os outros da hierarquia ja tiverem tido
-    # sua vez (2026-09-07, pedido do Clayton -- ver CONCEITO_CEIA_ALTERNADA.md).
+    # sua vez (ver scripts/Agente Alocação/docs/CONCEITO_CEIA_ALTERNADA.md).
     # Precisa ser semeado com o historico REAL (rondas anteriores ja
     # gravadas na sheet) quando o processo e reiniciado, ja que cada
     # execucao de Ronda roda num processo separado e nao guarda estado em
@@ -2237,7 +2237,7 @@ def alocar_grupo(
     usa_ceia_alternada = any(r.ceia_alternada for r in regras_grupo)
     if eh_grupo_domingo and usa_ceia_alternada:
         # Grupo de DOMINGO com CEIA ALTERNADA: usa o algoritmo em fases (ver
-        # CONCEITO_CEIA_ALTERNADA.md, secao "Algoritmo em fases").
+        # scripts/Agente Alocação/docs/CONCEITO_CEIA_ALTERNADA.md, secao "Algoritmo em fases").
         return _alocar_grupo_domingo_ceia_alternada(
             regras_grupo, slots_ordenados, estado, mapa_limites_locais,
             requisitos_tema_por_slot, funcao_tem_restricao_ceia, slots_ceia,
@@ -2299,7 +2299,7 @@ def _alocar_grupo_domingo_ceia_alternada(
     meses_da_ronda: set[str] | None = None,
 ) -> list[DecisaoAlocacao]:
     """Algoritmo em fases para grupos de DOMINGO que usam CEIA ALTERNADA
-    (definido com o Clayton em 2026-09-06, ver CONCEITO_CEIA_ALTERNADA.md):
+    (ver scripts/Agente Alocação/docs/CONCEITO_CEIA_ALTERNADA.md):
 
       Fase 1 - preenche todos os slots do 1o domingo do mes (CEIA) do ciclo
         completo primeiro, em ordem cronologica, antes de qualquer slot

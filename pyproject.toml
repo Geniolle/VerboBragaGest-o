@@ -5,18 +5,25 @@ description = "Orquestrador de alocacao automatica de colaboradores (porte do Al
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "fastapi>=0.143.1",
     "gspread>=6.1.0",
     "google-auth>=2.34.0",
     "python-dotenv>=1.0.0",
+    "uvicorn>=0.54.0",
 ]
 
 [dependency-groups]
 dev = [
+    "httpx>=0.28.1",
     "pytest>=8.3.0",
 ]
 
 [project.scripts]
 pastoreio-orquestrador = "pastoreio_orquestrador:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "scripts/Agente Alocação/tests"]
+pythonpath = ["."]
 
 [build-system]
 requires = ["uv_build>=0.12.6,<0.13.0"]

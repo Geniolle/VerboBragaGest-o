@@ -6,9 +6,9 @@ description: Modifica uma regra de negócio ou comportamento do motor de alocaç
 # Alterar uma regra de negócio do motor
 
 Regras de negócio profundas estão documentadas em
-[`../../../CONCEITO_CICLO.md`](../../../CONCEITO_CICLO.md),
-[`../../../CONCEITO_PRIORIDADES.md`](../../../CONCEITO_PRIORIDADES.md) e
-[`../../../CONCEITO_CEIA_ALTERNADA.md`](../../../CONCEITO_CEIA_ALTERNADA.md).
+[`CONCEITO_CICLO.md`](../../../scripts/Agente%20Alocação/docs/CONCEITO_CICLO.md),
+[`CONCEITO_PRIORIDADES.md`](../../../scripts/Agente%20Alocação/docs/CONCEITO_PRIORIDADES.md) e
+[`CONCEITO_CEIA_ALTERNADA.md`](../../../scripts/Agente%20Alocação/docs/CONCEITO_CEIA_ALTERNADA.md).
 Leia o(s) relevante(s) antes de mexer em código — não assuma que esta skill
 ou a sua memória da regra está atualizada; o código + testes atuais são a
 fonte de verdade.

@@ -5,20 +5,20 @@ description: Introduz e valida uma combinação DEPARTAMENTO###FUNÇÃO###DIA DA
 
 # Validar um grupo (DEPARTAMENTO###FUNÇÃO###DIA DA SEMANA)
 
-`GRUPOS_VALIDADOS.md` (raiz do repositório) é o registo oficial. Formato:
+`scripts/Agente Alocação/docs/GRUPOS_VALIDADOS.md` é o registo oficial. Formato:
 uma linha por grupo validado, `DEPARTAMENTO###FUNÇÃO###DIA DA SEMANA`;
 linhas começadas por `#` são comentário.
 
 `protocolo_validacao.avaliar_grupos` (em
 `src/pastoreio_orquestrador/protocolo_validacao.py`) compara os grupos
 ativos em `BP ALGORITIMO` (`RegraColaborador.chave_grupo`, só
-`ATIVO=true`) com este registo, e `scripts/checklist_pre_alocacao.py`
+`ATIVO=true`) com este registo, e `scripts/Agente Alocação/checklist_pre_alocacao.py`
 já roda essa comparação (só leitura) como parte do checklist
 pré-alocação — ver `pastoreio-executar-ronda`.
 
 **Nota**: `GRUPOS_VALIDADOS.md` menciona um `scripts/listar_grupos.py` que
 não existe atualmente em `scripts/` — a mesma comparação já é feita por
-`scripts/checklist_pre_alocacao.py`. Se for criar um script dedicado
+`scripts/Agente Alocação/checklist_pre_alocacao.py`. Se for criar um script dedicado
 `listar_grupos.py`, é uma extensão pequena e determinística (reusa
 `protocolo_validacao.avaliar_grupos`), não uma skill nova.
 
@@ -73,7 +73,7 @@ automaticamente só porque um script terminou sem lançar exceção:
    e percorra os 7 pontos da secção anterior.
 4. Só depois de todos os pontos confirmados, adicione a linha
    `DEPARTAMENTO###FUNÇÃO###DIA DA SEMANA` em `GRUPOS_VALIDADOS.md`.
-5. Rode `uv run python scripts/checklist_pre_alocacao.py` para confirmar
+5. Rode `uv run python "scripts/Agente Alocação/checklist_pre_alocacao.py"` para confirmar
    que o grupo agora aparece como validado no relatório.
 6. Aplique a avaliação de manutenção de skills
    (`pastoreio-manter-agents-skills`) — normalmente nenhuma skill nova é

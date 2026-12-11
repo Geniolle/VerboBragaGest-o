@@ -17,3 +17,6 @@ credentials/*.json
 scratch/
 tmp_pytest*/
 runtime/
+
+# CodeGraph index (local, regenerable)
+.codegraph/

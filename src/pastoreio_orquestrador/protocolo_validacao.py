@@ -1,6 +1,6 @@
 """Proposta F: protocolo de validacao por grupo. Sem risco (disciplina de
 trabalho): so compara os grupos ativos em BP ALGORITIMO com o registro em
-`GRUPOS_VALIDADOS.md`, para deixar explicito quais grupos ainda nao tiveram
+`scripts/Agente Alocação/docs/GRUPOS_VALIDADOS.md`, para deixar explicito quais grupos ainda nao tiveram
 um teste de integracao real revisado por um humano."""
 
 from __future__ import annotations

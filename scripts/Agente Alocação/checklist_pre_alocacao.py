@@ -4,7 +4,7 @@ e o protocolo de validacao por grupo (compara BP ALGORITIMO com
 GRUPOS_VALIDADOS.md).
 
 Uso:
-    uv run python scripts/checklist_pre_alocacao.py
+    uv run python "scripts/Agente Alocação/checklist_pre_alocacao.py"
 """
 
 from __future__ import annotations
@@ -13,10 +13,14 @@ import sys
 from pathlib import Path
 
 from pastoreio_orquestrador.carregamento import carregar_regras_colaboradores
-from pastoreio_orquestrador.config import PROJECT_ROOT, load_settings
+from pastoreio_orquestrador.config import load_settings
 from pastoreio_orquestrador.protocolo_validacao import avaliar_grupos, parse_grupos_validados
 from pastoreio_orquestrador.sanity_regras import diagnosticar_regras
 from pastoreio_orquestrador.sheets_client import SpreadsheetGuard
+
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+GRUPOS_VALIDADOS_PATH = REPO_ROOT / "scripts" / "Agente Alocação" / "docs" / "GRUPOS_VALIDADOS.md"
 
 
 def main() -> None:
@@ -38,8 +42,9 @@ def main() -> None:
             print(f"  [QUOTA] {aviso}")
 
     print("\n--- Proposta F: protocolo de validacao por grupo ---")
-    registro_path = PROJECT_ROOT / "GRUPOS_VALIDADOS.md"
-    grupos_validados = parse_grupos_validados(registro_path.read_text(encoding="utf-8"))
+    grupos_validados = parse_grupos_validados(
+        GRUPOS_VALIDADOS_PATH.read_text(encoding="utf-8")
+    )
     relatorio_grupos = avaliar_grupos(regras, grupos_validados)
 
     print(f"Grupos validados ({len(relatorio_grupos.validados)}):")

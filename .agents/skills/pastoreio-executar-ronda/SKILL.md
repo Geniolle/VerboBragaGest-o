@@ -5,9 +5,9 @@ description: Executa ou prepara uma Ronda de alocação (gerar próxima Ronda, p
 
 # Executar uma Ronda
 
-Ver [`../../../CONCEITO_CICLO.md`](../../../CONCEITO_CICLO.md) (o que é
+Ver [`CONCEITO_CICLO.md`](../../../scripts/Agente%20Alocação/docs/CONCEITO_CICLO.md) (o que é
 Rotação/Ronda/Ciclo completo) e
-[`../../../CONCEITO_PRIORIDADES.md`](../../../CONCEITO_PRIORIDADES.md) (ordem
+[`CONCEITO_PRIORIDADES.md`](../../../scripts/Agente%20Alocação/docs/CONCEITO_PRIORIDADES.md) (ordem
 exata de filtros e desempate) antes de mexer em qualquer lógica de Ronda —
 não redescreva essas regras aqui, só o workflow operacional.
 
@@ -15,9 +15,9 @@ não redescreva essas regras aqui, só o workflow operacional.
 
 ```text
 BP SERVICE
-   ↓ scripts/passo1_sincronizar_bp_service.py
+   ↓ scripts/Agente Alocação/passo1_sincronizar_bp_service.py
 sincronização (BP SERVICE -> CLAUDE_BP ALGORITIMO)
-   ↓ scripts/checklist_pre_alocacao.py
+   ↓ scripts/Agente Alocação/checklist_pre_alocacao.py
 checklist / sanity (propostas E + F, só leitura)
    ↓
 identificar grupo (DEPARTAMENTO + FUNÇÃO + DIA DA SEMANA)
@@ -49,7 +49,7 @@ cobre a orquestração ao redor dele.
 ## 1. Sincronizar BP SERVICE -> BP ALGORITIMO
 
 ```
-uv run python scripts/passo1_sincronizar_bp_service.py
+uv run python "scripts/Agente Alocação/passo1_sincronizar_bp_service.py"
 ```
 
 Roda em modo dry-run por padrão (não escreve nada); passe `--aplicar` para
@@ -60,7 +60,7 @@ Ronda, para o cadastro de colaboradores estar em dia.
 ## 2. Checklist de pré-alocação (só leitura)
 
 ```
-uv run python scripts/checklist_pre_alocacao.py
+uv run python "scripts/Agente Alocação/checklist_pre_alocacao.py"
 ```
 
 Roda o sanity check de configuração (SINC inválido, quotas contraditórias)
@@ -70,7 +70,7 @@ aviso antes de prosseguir — não ignore.
 
 ## 3. Identificar o grupo e reutilizar (ou criar) o script de preenchimento
 
-Cada grupo já validado (ver `../../../GRUPOS_VALIDADOS.md`) tem um script
+Cada grupo já validado (ver `../../../scripts/Agente Alocação/docs/GRUPOS_VALIDADOS.md`) tem um script
 dedicado em `scripts/`:
 
 - `preencher_claude_appanualglobal_domingo.py` — D. MINISTROS/MINISTRO/DOMINGO
@@ -97,8 +97,12 @@ fica fora do pool normal. Reservas fixas não consomem rodízio por nível/tema
 nem contam como participação-base de colaborador normal. Ver
 `CONCEITO_QUARTA_FEIRA.md`.
 
-`scripts/cockpit_preencher_claude.py` executa todos em sequência (aceita
-`--simular` para só mostrar a ordem, e `--continuar-em-erro`).
+`scripts/Agente Alocação/cockpit_preencher_claude.py` apresenta um menu
+interativo com sincronização dry-run, checklist read-only e os cinco processos
+de preenchimento `CLAUDE_*`. Ele só executa a opção escolhida; a opção 8 roda
+todos na ordem segura. O cockpit nunca passa `--aplicar` nem `--produtivo`.
+Use `--simular` para listar o catálogo sem pedir escolha ou executar scripts;
+`--continuar-em-erro` só afeta a opção 8.
 
 Se o grupo pedido é uma combinação nova de `DEPARTAMENTO###FUNÇÃO###DIA`
 mas o **processo** é o mesmo (mesmo tipo de workflow, só parâmetros

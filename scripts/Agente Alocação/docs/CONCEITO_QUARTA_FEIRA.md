@@ -92,7 +92,7 @@ nao sobrescreve. O diagnostico deve mostrar:
 
 ## Produtivo
 
-O script `scripts/preencher_claude_appanualglobal_quarta.py` roda em
+O script `scripts/Agente Alocação/preencher_claude_appanualglobal_quarta.py` roda em
 `CLAUDE_AppAnualGlobal` por padrao. Quando executado com `--produtivo`, pode
 escrever em `AppAnualGlobal` via allowlist explicita do `SpreadsheetGuard`.
 Essa promoção e exclusiva da quarta-feira e nao altera DOMINGO, CEIA,

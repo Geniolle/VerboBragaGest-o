@@ -263,7 +263,7 @@ diagnósticos devem registrar os dois campos separadamente.
 Para investigar uma data específica de DOMINGO sem alterar estado, use:
 
 ```
-uv run python scripts/diagnosticar_alocacao_domingo.py --data AAAA-MM-DD
+uv run python "scripts/Agente Alocação/diagnosticar_alocacao_domingo.py" --data AAAA-MM-DD
 ```
 
 O diagnóstico é read-only e reutiliza a política do motor

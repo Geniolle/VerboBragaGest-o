@@ -9,9 +9,9 @@ Investigação **read-only**: nunca escreva, apague ou altere nenhuma aba
 (nem original nem `CLAUDE_*`) só para investigar. Ler é sempre permitido em
 qualquer aba (`guard.read_worksheet`).
 
-Ver [`../../../CONCEITO_PRIORIDADES.md`](../../../CONCEITO_PRIORIDADES.md)
+Ver [`CONCEITO_PRIORIDADES.md`](../../../scripts/Agente%20Alocação/docs/CONCEITO_PRIORIDADES.md)
 para a ordem exata de filtros obrigatórios e critérios de desempate, e
-[`../../../CONCEITO_CEIA_ALTERNADA.md`](../../../CONCEITO_CEIA_ALTERNADA.md)
+[`CONCEITO_CEIA_ALTERNADA.md`](../../../scripts/Agente%20Alocação/docs/CONCEITO_CEIA_ALTERNADA.md)
 para as 4 fases de alocação de grupos DOMINGO com CEIA ALTERNADA — não
 reescreva essas regras aqui, use-as como checklist de onde procurar
 evidência.
@@ -29,7 +29,7 @@ Quando a pergunta for sobre `D. MINISTROS / MINISTRO / DOMINGO`, comece pelo
 trace read-only:
 
 ```
-uv run python scripts/diagnosticar_alocacao_domingo.py --data AAAA-MM-DD
+uv run python "scripts/Agente Alocação/diagnosticar_alocacao_domingo.py" --data AAAA-MM-DD
 ```
 
 O comando não escreve em nenhuma aba. Ele lê as fontes atuais, simula em
@@ -51,7 +51,7 @@ filtros temporais, como descanso cruzado.
 Quando a pergunta for sobre `D. MINISTROS / MINISTRO / QUARTA-FEIRA`, use:
 
 ```
-uv run python scripts/diagnosticar_alocacao_quarta.py --data AAAA-MM-DD
+uv run python "scripts/Agente Alocação/diagnosticar_alocacao_quarta.py" --data AAAA-MM-DD
 ```
 
 O diagnóstico é read-only. Ele mostra `DATA_CORTE_HISTORICO`, tema, semana do
@@ -149,9 +149,9 @@ Se auditoria e agenda divergirem, reporte inconsistência em vez de inferir
 o cursor por nome ou prioridade.
 
 Para diagnosticar uma Ronda de DOMINGO sem escrever, use
-`scripts/diagnosticar_cursor_domingo.py` ou
-`scripts/diagnosticar_domingo_hierarquia.py` como visão agregada; para uma
-data específica, prefira `scripts/diagnosticar_alocacao_domingo.py`. Lembre
+`scripts/Agente Alocação/diagnosticar_cursor_domingo.py` ou
+`scripts/Agente Alocação/diagnosticar_domingo_hierarquia.py` como visão agregada; para uma
+data específica, prefira `scripts/Agente Alocação/diagnosticar_alocacao_domingo.py`. Lembre
 que candidato analisado e rejeitado não consome cursor; repetição mensal,
 obrigação de `ALOCAR TODOS OS MESES`, CEIA, resgate e lacuna também não
 avançam a hierarquia normal.
@@ -162,7 +162,7 @@ pode ser `MONTHLY_REPEAT`, `EVERY_MONTH_OBLIGATION` ou `GAP_FILL`. Uma lacuna
 explica por que a data precisa ser preenchida, mas a pessoa deve vir da
 política registrada para aquela intenção, não de uma fila implícita. Para
 comparar a ordem real carregada do BP com a ordem percorrida pelo motor, use
-também `scripts/diagnosticar_domingo_hierarquia.py`.
+também `scripts/Agente Alocação/diagnosticar_domingo_hierarquia.py`.
 
 ## Como reproduzir uma decisão sem escrever nada
 

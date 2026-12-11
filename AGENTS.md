@@ -22,7 +22,7 @@ grupo) vivem em `.agents/skills/` — ver secção "Skills" abaixo.
 - Google Sheets é a origem e o destino operacional dos dados (não há banco
   de dados local). Acesso via `gspread`, credenciais fora do versionamento
   (`credentials/`, `.env`, ambos no `.gitignore`).
-- Documentos `CONCEITO_*.md` na raiz explicam em profundidade regras de
+- Documentos `CONCEITO_*.md` em `scripts/Agente Alocação/docs/` explicam em profundidade regras de
   negócio específicas (ciclo/rotação, prioridades, CEIA alternada). Leia-os
   quando a tarefa tocar nesses conceitos — não copie o conteúdo deles para
   outro lugar, referencie.
@@ -57,14 +57,14 @@ grupo) vivem em `.agents/skills/` — ver secção "Skills" abaixo.
   data, não prioridade. A reserva é avaliada antes do rodízio normal, fica
   fora do pool normal nas datas em que não aplica, não consome rodízio por
   nível/tema e não conta como participação-base de colaborador normal. Ver
-  `CONCEITO_QUARTA_FEIRA.md`.
+  `scripts/Agente Alocação/docs/CONCEITO_QUARTA_FEIRA.md`.
 - Em DOMINGO, `TIPO_DIA` é separado de motivo/intenção/política de seleção:
   um `DOMINGO_NORMAL` pode ser `NORMAL_ROTATION`, `MONTHLY_REPEAT`,
   `EVERY_MONTH_OBLIGATION` ou `GAP_FILL`. `GAP_FILL` explica a existência da
   vaga, mas só pode escolher pessoa por uma política explícita; não invente
   uma hierarquia paralela implícita.
 - Para investigar uma decisão de DOMINGO, use o trace read-only do domínio
-  (`scripts/diagnosticar_alocacao_domingo.py --data AAAA-MM-DD`) antes de
+  (`scripts/Agente Alocação/diagnosticar_alocacao_domingo.py --data AAAA-MM-DD`) antes de
   editar regras. O diagnóstico deve mostrar candidatos avaliados, motivos de
   rejeição, quota mensal, intenção, política de seleção e cursor antes/depois,
   reutilizando as mesmas políticas do motor.
@@ -82,7 +82,7 @@ grupo) vivem em `.agents/skills/` — ver secção "Skills" abaixo.
   implicitamente em QUARTA-FEIRA. QUARTA-FEIRA usa seus próprios conceitos de
   tema, nível e rodízio; a data de corte também existe ali, mas aplicada por
   fluxo próprio e sem importar CEIA/cursor normal de DOMINGO.
-- `GRUPOS_VALIDADOS.md` é o registo oficial de quais combinações
+- `scripts/Agente Alocação/docs/GRUPOS_VALIDADOS.md` é o registo oficial de quais combinações
   `DEPARTAMENTO###FUNÇÃO###DIA DA SEMANA` já tiveram pelo menos um teste de
   integração real revisado por humano.
 
@@ -126,13 +126,13 @@ Escrita permitida/proibida, resumido:
 | Escrever/atualizar | Permitido só com allowlist explícita do processo | Permitido, via Guard |
 | Apagar | **Proibido** | Permitido, via Guard, quando o workflow justificar |
 
-Neste momento, `scripts/preencher_claude_appanualglobal_domingo.py` está
+Neste momento, `scripts/Agente Alocação/preencher_claude_appanualglobal_domingo.py` está
 habilitado para produtivo quando executado com `--produtivo`; nesse modo ele
 pode escrever em `AppAnualGlobal` e `LOG_AUDITORIA` via allowlist explícita.
 Sem essa flag, continua usando `CLAUDE_*`.
 
 Também está habilitado para produtivo o processo
-`scripts/preencher_claude_appanualglobal_quarta.py`, quando executado com
+`scripts/Agente Alocação/preencher_claude_appanualglobal_quarta.py`, quando executado com
 `--produtivo`; nesse modo ele pode escrever em `AppAnualGlobal` via allowlist
 explícita. Isso não promove automaticamente CEIA, auxiliares, sincronização
 de BP ou scripts de limpeza.
@@ -168,7 +168,8 @@ Skills atuais:
 - `pastoreio-alterar-regra` — modificar regra de negócio/comportamento do
   motor.
 - `pastoreio-validar-grupo` — introduzir e validar uma combinação
-  `DEPARTAMENTO###FUNÇÃO###DIA DA SEMANA` em `GRUPOS_VALIDADOS.md`.
+  `DEPARTAMENTO###FUNÇÃO###DIA DA SEMANA` em
+  `scripts/Agente Alocação/docs/GRUPOS_VALIDADOS.md`.
 - `pastoreio-utilizador` — processos de cadastro de pessoas/utilizador,
   como sincronizar `Membresia` com `BP SERVICE`.
 
